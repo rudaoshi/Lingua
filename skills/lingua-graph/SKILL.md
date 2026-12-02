@@ -39,7 +39,7 @@ The scripts use Python 3.10+ and its standard library. The full workflow require
 
 All modes use `SELF(v)` plus the complete directed `DESC(v)`. An incoming edge determines the local unit its target must recover. Keep internal edges, argument roles, references and modifier scope in view; reachable tokens alone do not establish semantic correctness. A determiner, punctuation or auxiliary wrapper can be a valid target when its DESC recovers the required unit.
 
-For a focused node/edge/descendant question, use `references/desc-audit.md` within this skill. Pin the exact record, inspect the whole sentence, review the requested local units and relevant incoming edges, then report the scope actually reviewed. Existing annotations do not need a fresh online call merely to perform this audit.
+For a focused node/edge/descendant question, use `references/desc-audit.md` within this skill. Pin the exact record, inspect the whole sentence, review the requested local units and relevant incoming edges, then report the scope actually reviewed. Existing annotations do not need a fresh online call merely to perform this audit. Run `scripts/inspect_subgraphs.py` to expand the original graph and collect local screening evidence.
 
 For requested repairs, produce a minimally changed complete graph and before/after evidence, recheck the entire affected graph, and verify idempotency. Preserve unresolved ambiguity and unrelated source edits. Programmatic structure checks and model semantic judgments remain separate.
 
@@ -54,7 +54,8 @@ Procedure:
    - Generic graph: `sentence`, `tokens` or `words`, `nodes`, `edges`.
 2. Run deterministic checks when files are available:
    - `scripts/validate_graph.py <sample.json|sample.jsonl>`
-   - `scripts/batch_validate.py <dataset.jsonl>` for datasets.
+   - `scripts/inspect_subgraphs.py <sample.json|dataset.jsonl>` expands SELF/DESC and reports local screening evidence with original node and edge IDs. It checks purpose `variable`/`body`, nested conjuncts, whole-sentence subjects, and missing explicit relative roles. The last two checks use aligned dependency evidence when available.
+- `scripts/batch_validate.py <dataset.jsonl>` for datasets.
 3. Check structural validity:
    - required fields exist;
    - lexical spans are valid and cover tokens exactly once when tokens are present;
@@ -102,6 +103,7 @@ Procedure:
    - `batch screening`: scripts and heuristics over many samples;
    - `full per-sample audit`: every sample is expanded and semantically judged;
    - `targeted review`: only flagged or user-selected samples are deeply reviewed.
+   For local-rule batch screening, run `scripts/inspect_subgraphs.py --findings-only`. Group open findings by code with source IDs, nodes, original edges, and evidence. When a local repair is unambiguous, save a separate complete candidate with its source fingerprint and exact changes. A candidate can close one finding while others stay open.
 3. Never describe batch screening as a full per-sample audit.
 4. Create resumable artifacts for full audits: audit JSONL records, summary, proposed corrected samples, and optional visualizations.
 5. Use `scripts/prepare_audit_batch.py <dataset.jsonl> --start N --end M` to generate per-line audit skeletons.

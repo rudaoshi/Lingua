@@ -12,6 +12,27 @@ Treat Lingua's basic semantic unit as `SELF(v)` plus `DESC(v)`, not as an isolat
 
 Follow the standard selected by [SKILL.md](../SKILL.md#required-references). Start with the sections around `核心图语义`, `复杂论元`, `修饰层级`, `Ref`, `Apposition`, `标点`, `as:punctuation`, and the final checklist.
 
+## Local Inspection Script
+
+```bash
+python3 scripts/inspect_subgraphs.py sample.json --node 7
+python3 scripts/inspect_subgraphs.py dataset.jsonl --line 24
+python3 scripts/inspect_subgraphs.py dataset.jsonl --findings-only
+```
+
+The script uses only the standard library and the skill's graph helpers. It emits one JSON object per inspected record. `desc.node_ids` and `desc.edge_ids` refer to the full directed subgraph, and `graph_nodes` and `graph_edges` preserve the input numbering. With `--node`, incoming and outgoing edges retain their original endpoint IDs. `PUNCTUATION_OR_SYMBOL_PREDICATOR` is a rule violation. `INTERLEAVED_SIBLING_DESC` shows A–B–A–B order after the two children's shared token IDs are excluded from the comparison. Inspect the original roles and sentence before judging the latter. Both inputs with a flag and inputs without a flag still need semantic review for a per-sample verdict.
+
+The following checks emit review evidence, including original edges and SELF/DESC for their endpoints.
+
+| Code | Evidence |
+| --- | --- |
+| `FIXED_PURPOSE_ROLES` | An anchored `in order to` or `so as to` functor has other than one `variable` and one `body`. Confirm the reading and inspect both roles. |
+| `SENTENCE_CLOSE_AS_FACTUAL_SUBJECT` | A factual `pred.arg.1` points to a final punctuation wrapper whose DESC contains the agreed dependency root. Check whether the subject really is an entire proposition. |
+| `COORDINATION_NESTED_SIBLING` | One lexical conjunction's direct `func.arg` is also reachable from another direct `func.arg`. Inspect the witness path for accidental nesting or legitimate sharing. |
+| `RELATIVE_MARKER_MISSING_IN_ROLE` | An overt relative marker has an agreed PTB `nsubj`, `nsubjpass` or `dobj` role under a `relcl` predicate. None of that predicate's corresponding Lingua targets recovers the marker. |
+
+For the two dependency-assisted checks, include `dependency` (the saved token list) and optionally `dependency_candidates` (objects with `tokens`). Each token uses `index`, `text`, `start`, `end`, `head`, and `dependency`. Character spans are half-open in the original sentence. `dependency_arcs` records the supporting token-to-head relations for each distinct aligned parse, in working-parse and then alternative order. Missing, invalid, or unaligned dependency input is reported in `dependency_evidence_status`; the graph-only checks still run. Resolve ambiguous attachment, lexical readings, and the choice of replacement with sentence-specific evidence before proposing edits.
+
 ## Audit Workflow
 
 1. Pin the exact artifact first.
